@@ -1,0 +1,19 @@
+{
+  "name": "integrate-anything",
+  "version": "1.1.0",
+  "description": "Bring the best parts of any GitHub repo into your own Claude Code skill or repo. Detects what it can, asks the rest, checks the license, maps what is worth taking, then writes an approval-gated plan.",
+  "author": {
+    "name": "Kanyini"
+  },
+  "tier": "T1",
+  "requires": [],
+  "recommends": [],
+  "prereqs": {
+    "mcps": [],
+    "clis": [
+      "git"
+    ],
+    "envVars": [],
+    "services": []
+  }
+}

@@ -1,6 +1,6 @@
 # Skills by Tier
 
-The marketplace ships 43 skills across 9 tiers. Install order matters — install T1 Foundation first; later tiers may depend on earlier ones (see [dependency-graph.md](./dependency-graph.md)).
+The marketplace ships 44 skills across 9 tiers. Install order matters — install T1 Foundation first; later tiers may depend on earlier ones (see [dependency-graph.md](./dependency-graph.md)).
 
 ## T1 — Foundation / Memory
 
@@ -14,6 +14,13 @@ The First-Council Forge — build a 4-person advisory council of real experts in
 ### `counsel-dispatch`
 
 Dispatch a counsel member from the vault. Loads their stat sheet, embodies their voice, and logs the dispatch for XP accumulation.
+
+- **Requires:** _none_
+- **Recommends:** _none_
+
+### `integrate-anything`
+
+Bring the best parts of any GitHub repo into your own Claude Code skill or repo. Detects what it can, asks the rest, checks the license, maps what is worth taking, then writes an approval-gated plan.
 
 - **Requires:** _none_
 - **Recommends:** _none_

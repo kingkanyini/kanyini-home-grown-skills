@@ -177,6 +177,10 @@
     {
       "name": "soulcial-posts-v2",
       "source": "./plugins/soulcial-posts-v2"
+    },
+    {
+      "name": "integrate-anything",
+      "source": "./plugins/integrate-anything"
     }
   ]
 }

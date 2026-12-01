@@ -6,6 +6,22 @@
 **Version:** 1.1.0
 **Command:** `/integrate-anything`
 
+*Last updated: 2026-12-01*
+
+## Install
+
+Type these into Claude Code:
+
+```
+/plugin marketplace add kingkanyini/kanyini-home-grown-skills
+/plugin install integrate-anything@kanyini-home-grown-skills
+/reload-plugins
+```
+
+If `/reload-plugins` isn't recognized, restart Claude Code. On Windows, if adding the marketplace fails with "Filename too long", run `git config --global core.longpaths true` once and try again.
+
+**How to know the install worked:** run `/integrate-anything` on any public repo. A complete install walks you to a fit map with file references on both sides and then stops at a plan you approve. If it ends sooner, the install is partial, and that's not on you: tell Kanyini what you typed and what it did.
+
 ## Usage
 
 ```

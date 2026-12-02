@@ -10,7 +10,13 @@
 
 ## Install
 
-Type these into Claude Code:
+**Easiest:** paste this into Claude Code and let it handle the rest. No need to clone anything.
+
+```
+Install the integrate-anything plugin from Kanyini's marketplace at https://github.com/kingkanyini/kanyini-home-grown-skills, then tell me when to run /reload-plugins.
+```
+
+**Or by hand,** type these into Claude Code:
 
 ```
 /plugin marketplace add kingkanyini/kanyini-home-grown-skills

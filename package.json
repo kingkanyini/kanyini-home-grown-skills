@@ -5,8 +5,8 @@
   "description": "Build + validation tooling for the Kanyini Home-Grown Skills marketplace. NOT a published package. Repo-root node_modules is gitignored; per-skill node_modules are forbidden.",
   "type": "module",
   "scripts": {
-    "sanitize": "node scripts/sanitize.mjs",
-    "sanitize:dry": "node scripts/sanitize.mjs --dry-run",
+    "sanitize": "node scripts/sanitize.local.mjs",
+    "sanitize:dry": "node scripts/sanitize.local.mjs --dry-run",
     "leak-audit": "node scripts/leak-audit.mjs",
     "validate:plugins": "node scripts/validate-plugin-jsons.mjs",
     "validate:marketplace": "node scripts/validate-marketplace.mjs",

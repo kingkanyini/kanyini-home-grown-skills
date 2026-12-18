@@ -8,11 +8,8 @@ title = "Kanyini Home-Grown Skills custom leak rules"
 # Inherit gitleaks default rules (AWS keys, GitHub tokens, etc.)
 useDefault = true
 
-[[rules]]
-id = "kanyini-windows-username"
-description = "Windows username 'onebe' in paths or identifiers"
-regex = '''\bonebe\b'''
-tags = ["identity", "kanyini-marketplace"]
+# Private identity rules (real name, email prefix, username, vault path) live in .gitleaks.local.toml,
+# which is gitignored and extends this file. CI writes it from the GITLEAKS_LOCAL_TOML secret.
 
 [[rules]]
 id = "kanyini-name-capitalized"
@@ -31,30 +28,6 @@ id = "kanyini-github-handle"
 description = "GitHub handle 'kingkanyini'"
 regex = '''kingkanyini'''
 tags = ["identity", "kanyini-marketplace"]
-
-[[rules]]
-id = "kanyini-real-name"
-description = "Real name 'Chris Benson'"
-regex = '''Chris Benson'''
-tags = ["identity", "kanyini-marketplace"]
-
-[[rules]]
-id = "kanyini-email-prefix"
-description = "Email prefix 'onebenson' (catches any onebenson@ variant)"
-regex = '''onebenson'''
-tags = ["identity", "kanyini-marketplace"]
-
-[[rules]]
-id = "kanyini-dropbox-path"
-description = "Dropbox vault path 'The Sanctuary'"
-regex = '''Dropbox.{1,5}The Sanctuary'''
-tags = ["path", "kanyini-marketplace"]
-
-[[rules]]
-id = "kanyini-claudebrain-vault"
-description = "Vault folder reference 'ClaudeBrain'"
-regex = '''ClaudeBrain'''
-tags = ["path", "kanyini-marketplace"]
 
 [[rules]]
 id = "windows-absolute-userpath"

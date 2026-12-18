@@ -26,9 +26,10 @@ else
 fi
 
 # 2. gitleaks (if installed)
+GITLEAKS_CFG=.gitleaks.toml; [ -f .gitleaks.local.toml ] && GITLEAKS_CFG=.gitleaks.local.toml  # private rules, gitignored
 if command -v gitleaks >/dev/null 2>&1; then
   echo "[pre-commit] gitleaks detect (working tree)"
-  gitleaks detect --source . --redact --config .gitleaks.toml || { echo "❌ gitleaks found leaks. Abort commit."; exit 1; }
+  gitleaks detect --source . --redact --config "$GITLEAKS_CFG" || { echo "❌ gitleaks found leaks. Abort commit."; exit 1; }
 else
   echo "[pre-commit] ⚠️  gitleaks not installed — skipping leak gate. Install: brew install gitleaks (Mac) or choco install gitleaks (Windows)."
 fi

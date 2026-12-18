@@ -32,19 +32,39 @@ jobs:
       - name: Validate marketplace.json (cycle + diamond + completeness)
         run: npm run validate:marketplace
 
+      - name: Write private leak lists from secrets
+        # The real client and owner names live in repo secrets, never in the repo.
+        # Pushes fail without them; PRs that cannot read secrets (forks) run public checks only.
+        env:
+          LEAK_TOKENS_LOCAL_MJS: ${{ secrets.LEAK_TOKENS_LOCAL_MJS }}
+          GITLEAKS_LOCAL_TOML: ${{ secrets.GITLEAKS_LOCAL_TOML }}
+        run: |
+          if [ -n "$LEAK_TOKENS_LOCAL_MJS" ] && [ -n "$GITLEAKS_LOCAL_TOML" ]; then
+            printf "%s" "$LEAK_TOKENS_LOCAL_MJS" > scripts/leak-tokens.local.mjs
+            printf "%s" "$GITLEAKS_LOCAL_TOML" > .gitleaks.local.toml
+            echo "GITLEAKS_CFG=.gitleaks.local.toml" >> "$GITHUB_ENV"
+          elif [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "::warning::Private leak lists unavailable to this PR; running public checks only. The push to main runs the full scan."
+            echo "LEAK_AUDIT_PUBLIC_ONLY=1" >> "$GITHUB_ENV"
+            echo "GITLEAKS_CFG=.gitleaks.toml" >> "$GITHUB_ENV"
+          else
+            echo "::error::Secrets LEAK_TOKENS_LOCAL_MJS and GITLEAKS_LOCAL_TOML are missing. Refusing to run a blind leak scan."
+            exit 1
+          fi
+
       - name: Run leak audit
         run: npm run leak-audit
 
       - name: gitleaks (working tree)
         uses: gitleaks/gitleaks-action@v2
         env:
-          GITLEAKS_CONFIG: .gitleaks.toml
+          GITLEAKS_CONFIG: ${{ env.GITLEAKS_CFG }}
           # Required for pull_request events (gitleaks-action v2 reads the PR's commits via the API).
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          config-path: .gitleaks.toml
+          config-path: ${{ env.GITLEAKS_CFG }}
 
       - name: gitleaks (full history)
         run: |
           curl -sSfL https://raw.githubusercontent.com/gitleaks/gitleaks/master/scripts/install.sh | sh -s -- -b /usr/local/bin
-          gitleaks detect --source . --log-opts="--all" --redact --config .gitleaks.toml
+          gitleaks detect --source . --log-opts="--all" --redact --config "$GITLEAKS_CFG"

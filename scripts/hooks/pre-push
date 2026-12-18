@@ -11,8 +11,9 @@ cd "$REPO_ROOT"
 echo "[pre-push] leak-audit (final gate before public remote)..."
 node scripts/leak-audit.mjs || { echo "❌ leak-audit found client/owner PII. Push BLOCKED."; exit 1; }
 
+GITLEAKS_CFG=.gitleaks.toml; [ -f .gitleaks.local.toml ] && GITLEAKS_CFG=.gitleaks.local.toml  # private rules, gitignored
 if command -v gitleaks >/dev/null 2>&1; then
-  gitleaks detect --source . --redact --config .gitleaks.toml || { echo "❌ gitleaks found leaks. Push BLOCKED."; exit 1; }
+  gitleaks detect --source . --redact --config "$GITLEAKS_CFG" || { echo "❌ gitleaks found leaks. Push BLOCKED."; exit 1; }
 fi
 
 echo "[pre-push] ✅ clean — push allowed."

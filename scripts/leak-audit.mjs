@@ -34,36 +34,34 @@ const SYSTEM_EMAIL_ALLOWLIST = [
   /support@blotato\.com/i,  // Blotato's public support address in soulcial-posts-v2 attribution (credit, not a leak)
 ];
 
-const LEAK_TOKENS = [
-  { name: 'onebe (Windows username)', pattern: /\bonebe\b/g },
+// Real client and owner names live in scripts/leak-tokens.local.mjs, which is gitignored so the
+// names never ship in this public repo. CI writes that file from the LEAK_TOKENS_LOCAL_MJS secret.
+// Fail closed: without the private list the scan would pass while blind to the names that matter most.
+let PRIVATE_LEAK_TOKENS = [], PRIVATE_FILENAME_LEAK_PATTERNS = [];
+try {
+  ({ PRIVATE_LEAK_TOKENS, PRIVATE_FILENAME_LEAK_PATTERNS } = await import('./leak-tokens.local.mjs'));
+} catch (e) {
+  if (e.code !== 'ERR_MODULE_NOT_FOUND' || !String(e.message).includes('leak-tokens.local.mjs')) throw e;
+  if (process.env.LEAK_AUDIT_PUBLIC_ONLY === '1') {
+    console.warn('leak-audit: WARNING: private name list missing; running the public checks only (LEAK_AUDIT_PUBLIC_ONLY=1).');
+  } else {
+    console.error('leak-audit: scripts/leak-tokens.local.mjs is missing, so the scan cannot check for real client and owner names.');
+    console.error('Restore it from your private backup (it is gitignored on purpose). Refusing to report clean.');
+    process.exit(2);
+  }
+}
+if (process.env.LEAK_AUDIT_PUBLIC_ONLY !== '1' && (!PRIVATE_LEAK_TOKENS?.length || !PRIVATE_FILENAME_LEAK_PATTERNS?.length)) {
+  console.error('leak-audit: scripts/leak-tokens.local.mjs loaded but its lists are empty. Refusing to report clean.');
+  process.exit(2);
+}
+
+const PUBLIC_LEAK_TOKENS = [
   { name: 'Kanyini (capitalized)', pattern: /Kanyini/g },
   // The public marketplace name ("kanyini-home-grown-skills") is required in install commands.
   { name: 'kanyini (lowercase)', pattern: /\bkanyini\b(?!-home-grown-skills)/g },
   { name: 'kingkanyini (GitHub handle)', pattern: /kingkanyini(?!\/sixth-sense-engine)/gi },
-  { name: 'Wave 6 client tokens', pattern: /detonate|otherside/gi },
-  { name: 'Wave 4 client tokens', pattern: /Luna Lauren|\bLauren\b|\bMiriam\b|\bNess\b|Sacral Uproar|\bKayla\b|\bTGC\b|\bAurea\b|Warrior Sanctuary|Sommeremission/g },
-  { name: 'Chris/Christapher Benson', pattern: /Christapher Benson|Chris Benson/g },
-  { name: 'christapher (handle/standalone)', pattern: /\bchristapher\b/gi },
-  { name: 'onebenson email prefix', pattern: /onebenson/g },
-  // Path-adjacent Dropbox only (heuristic: Dropbox followed by slash + capital letter — personal vault paths)
-  { name: 'Dropbox path (identity-revealing)', pattern: /Dropbox[\\\/]+[A-Z][a-zA-Z ]+/g },
-  { name: 'ClaudeBrain vault folder', pattern: /ClaudeBrain/g },
   { name: 'C:\\Users (Windows path)', pattern: /C:[\\\/]Users/g },
   { name: 'claude-secrets reference', pattern: /\.claude-secrets/g },
-  // ── Client PII content tokens (NSA Triple Threat #30, 2026-06-10) — the audit must KNOW the client
-  // names, not just owner identity. \bsoma\b is word-bounded so it never flags "somatic" (CIPHER).
-  { name: 'Client (Adeyemi/Adeyosoye)', pattern: /Adeyemi|Adeyosoye/gi },
-  { name: 'Client (Jemie / Sae Koo)', pattern: /Jemie|Sae Koo/gi },
-  { name: 'Client (Psychable)', pattern: /Psychable/gi },
-  { name: 'Client (The Gut Center / gut-center)', pattern: /the gut center|gut-center|gutcenter/gi },
-  { name: 'Client (Jen slug)', pattern: /jen-the-gut-center|jen-deliverables/gi },
-  { name: 'Client (Mara Feil)', pattern: /mara feil/gi },
-  { name: 'Client (two-eagles)', pattern: /two-eagles/gi },
-  { name: 'Client (Luxiana)', pattern: /luxiana/gi },
-  { name: 'Client (SOMA Collective / domain)', pattern: /soma collective|somacollective/gi },
-  { name: 'Client (SOMA standalone — protects "somatic")', pattern: /\bsoma\b/gi },
-  { name: 'Client (SacralUproar / Lightwork Luna)', pattern: /sacral-?uproar|lightwork ?luna/gi },
-  { name: 'Client (Jonas)', pattern: /\bjonas\b/gi },
   // ── Fail-CLOSED heuristic (CONDUIT A): catch the NEXT unknown client by shape, not denylist.
   // US phone numbers; allowlist the reserved 555-01xx fictional block.
   { name: 'Phone number (possible PII)', pattern: /\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b/g, allowlist: [/555[-.\s]?01\d\d/] },
@@ -74,15 +72,11 @@ const LEAK_TOKENS = [
   { name: 'Generic email', pattern: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g, allowlist: SYSTEM_EMAIL_ALLOWLIST },
 ];
 
-// Client slugs in FILE NAMES — find-replace only scans contents, so client-named files
-// (run-jen-the-gut-center.bat, JenScan.xml) sail through. NSA ARCHITECT R2 #1.
-const FILENAME_LEAK_PATTERNS = [
-  { name: 'Client name in filename (jen)', pattern: /jen(?![a-z])|jen[-_]?scan|install[-_]?jen/i },
-  { name: 'Client name in filename (mara)', pattern: /\bmara\b|mara[-._]/i },
-  { name: 'Client name in filename (gut-center)', pattern: /gut[-_]?center/i },
-  { name: 'Client name in filename (luxiana/soma/sacral/lightwork)', pattern: /luxiana|soma-|sacral-?uproar|lightwork/i },
-  { name: 'Client name in filename (adeyemi/jemie/psychable/jonas/two-eagles)', pattern: /adeyemi|jemie|psychable|jonas|two-eagles/i },
-];
+const LEAK_TOKENS = [...PUBLIC_LEAK_TOKENS, ...PRIVATE_LEAK_TOKENS];
+
+// Client slugs in FILE NAMES: find-replace only scans contents, so client-named files sail through.
+// The patterns name real clients, so they live in the private list too.
+const FILENAME_LEAK_PATTERNS = PRIVATE_FILENAME_LEAK_PATTERNS;
 
 // Allowlist — files where these tokens are EXPECTED (legitimate attribution).
 const ALLOWLIST_PATHS = [

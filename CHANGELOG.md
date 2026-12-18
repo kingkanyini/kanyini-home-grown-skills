@@ -9,6 +9,7 @@ This file tracks META-level changes to the marketplace itself (schema changes, n
 - Added: council-primer, obsidian-brain-install (T1); voice-profile-build (T3); five-min-texter, web-dev-bot (T4); soulcial-media-engine, soulcial-posts-v2 (T8); ad-decoder, overlay-director, snapshot, transcript-extractor-plus, sixth-sense, sixth-sense-scissors, sixth-sense-xray, sixth-sense-sage (T9)
 - Removed: morning-compass (T2)
 - Docs: README and QUICKSTART install line is now `/plugin marketplace add kingkanyini/kanyini-home-grown-skills` (tested). Added Windows "Filename too long" and restart-after-install tips.
+- Security: the sanitizer and the private leak lists (real names the scan checks for) are now local-only files (`scripts/*.local.mjs`, `.gitleaks.local.toml`); CI reads them from repo secrets, and the leak scan refuses to pass without them. Older versions remain in git history.
 
 ## v1.0.0 — Phase 1 (TBD)
 

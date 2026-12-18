@@ -49,3 +49,9 @@ sanitize-report-*.md
 
 # Coverage
 **/coverage/
+
+# Private: the sanitizer and the leak lists carry real client and owner names. Never commit.
+# The leak scan fails closed without scripts/leak-tokens.local.mjs; CI writes it and
+# .gitleaks.local.toml from repo secrets.
+scripts/*.local.mjs
+.gitleaks.local.toml
